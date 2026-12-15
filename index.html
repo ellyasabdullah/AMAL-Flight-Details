@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MH Crew Trip Form Builder — A6 Thermal Sticker</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <style id="dynamic-page-style">
+    @page {
+      size: 100mm 150mm;
+      margin: 4mm;
+    }
+  </style>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Verdana', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: #000000;
+      background: #e2e8f0;
+      margin: 0;
+    }
+
+    /* A6 Thermal Sticker Sheet (100mm x 150mm with 4mm safe margin) */
+    .sticker-sheet {
+      width: 100mm;
+      min-height: 150mm;
+      padding: 4mm;
+      margin: 0 auto;
+      background: #ffffff;
+      color: #000000;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14);
+      border-radius: 3px;
+    }
+
+    .sticker-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      padding-bottom: 3px;
+      margin-bottom: 3px;
+      gap: 4px;
+    }
+
+    .sticker-title {
+      font-size: 8.5pt;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      margin: 0;
+      color: #000000;
+      line-height: 1.1;
+    }
+
+    .sticker-subtitle {
+      font-size: 5.5pt;
+      font-weight: 600;
+      color: #000000;
+      margin: 1px 0 0 0;
+      letter-spacing: 0.02em;
+    }
+
+    .trip-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 3px;
+      font-size: 6.5pt;
+      font-weight: 800;
+      color: #000000;
+    }
+
+    .trip-input {
+      width: 108px;
+      border: none;
+      border-bottom: 1px solid #000000;
+      background: transparent;
+      font-family: inherit;
+      font-size: 6.5pt;
+      font-weight: 700;
+      color: #000000;
+      padding: 0 2px 1px 2px;
+      outline: none;
+    }
+
+    .thermal-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      border: 1px solid #000000;
+      margin-bottom: 3px;
+    }
+
+    .thermal-table th,
+    .thermal-table td {
+      border-right: 1px solid #000000;
+      border-bottom: 1px solid #000000;
+      padding: 2px 2.5px;
+      font-size: 6.2pt;
+      line-height: 1.2;
+      color: #000000;
+      background: #ffffff;
+      vertical-align: middle;
+      text-align: left;
+    }
+
+    .thermal-table th:last-child,
+    .thermal-table td:last-child {
+      border-right: none;
+    }
+
+    .thermal-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .thermal-table th {
+      font-weight: 800;
+      font-size: 5.8pt;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      padding: 2px 2px;
+    }
+
+    .thermal-table th.sub-th {
+      font-size: 5.4pt;
+      text-align: center;
+      padding: 1.5px 1px;
+    }
+
+    .brief-label {
+      font-weight: 800;
+      font-size: 5.8pt !important;
+      text-transform: uppercase;
+      width: 13%;
+    }
+
+    .sector-top td { border-bottom: 1px dashed #666666; }
+    .sector-bot td { border-bottom: 1px solid #000000; }
+
+    .cell-input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: inherit;
+      font-weight: 600;
+      color: #000000;
+      padding: 0;
+      margin: 0;
+      outline: none;
+      min-height: 11px;
+    }
+
+    .cell-input:focus {
+      background: #e0e7ff;
+    }
+
+    .cell-input.center { text-align: center; }
+    .cell-input.note { font-weight: 500; font-size: 5.6pt; }
+
+    .header-input {
+      width: 24px;
+      border: none;
+      border-bottom: 1px solid #000000;
+      background: transparent;
+      font-family: inherit;
+      font-size: 5.4pt;
+      font-weight: 800;
+      color: #000000;
+      text-align: center;
+      text-transform: uppercase;
+      outline: none;
+    }
+
+    .sticker-footer {
+      display: flex;
+      justify-content: space-between;
+      font-size: 5pt;
+      color: #000000;
+      margin-top: 1px;
+    }
+
+    @media screen and (max-width: 440px) {
+      .sticker-sheet {
+        width: 100%;
+        min-height: auto;
+        padding: 8px;
+      }
+    }
+
+    @media print {
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      html, body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        min-height: 0 !important;
+        height: auto !important;
+      }
+      .no-print { display: none !important; }
+      .sheet-wrap {
+        padding: 0 !important;
+        margin: 0 !important;
+        display: flex !important;
+        justify-content: center !important;
+        align-items: flex-start !important;
+        width: 100% !important;
+      }
+      .sticker-sheet {
+        box-shadow: none !important;
+        margin: 0 auto !important;
+        padding: 0 !important;
+        width: 92mm !important;
+        min-height: auto !important;
+        border-radius: 0 !important;
+      }
+      .cell-input:focus { background: transparent !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-8">
+
+  <!-- Control Toolbar -->
+  <header class="no-print bg-[#111827] text-white shadow-md sticky top-0 z-20">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2.5">
+        <div class="px-2 py-1 rounded bg-white text-black font-extrabold text-xs tracking-wider">A6</div>
+        <div>
+          <h1 class="text-sm sm:text-base font-bold leading-tight">MH Thermal Sticker Builder (100&times;150mm)</h1>
+          <p class="text-xs text-slate-300">Vector A6 PDF &amp; thermal print layout from iFlight Crew Trip Reports</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <label class="inline-flex items-center gap-1.5 bg-amber-400 hover:bg-amber-500 text-black font-bold text-xs sm:text-sm px-3 py-1.5 rounded-md cursor-pointer transition">
+          <span>Upload Trip PDF</span>
+          <input id="pdfInput" type="file" accept="application/pdf,.pdf" class="hidden">
+        </label>
+
+        <button id="btnClear" type="button" class="bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm font-medium px-2.5 py-1.5 rounded-md transition">
+          Blank Form
+        </button>
+
+        <button id="btnDownloadPdf" type="button" class="bg-emerald-400 hover:bg-emerald-500 text-black font-bold text-xs sm:text-sm px-3 py-1.5 rounded-md transition">
+          Download A6 PDF
+        </button>
+
+        <button id="btnPrint" type="button" class="bg-white/15 hover:bg-white/25 text-white font-medium text-xs sm:text-sm px-2.5 py-1.5 rounded-md transition">
+          Print
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Upload / Status Banner -->
+  <div class="no-print max-w-4xl mx-auto px-4 mt-3 mb-3">
+    <div id="dropZone" class="border-2 border-dashed border-slate-400 bg-white/90 hover:bg-white rounded-lg p-2.5 text-center transition cursor-pointer">
+      <p class="text-xs sm:text-sm text-slate-800 font-medium">
+        Drop your <span class="font-bold">iFlight Crew Trip Report PDF</span> here or tap <span class="font-bold">Upload Trip PDF</span>. Edit any cell below, then tap <span class="font-bold">Download A6 PDF</span> for crisp vector text centered in every box.
+      </p>
+      <p id="statusText" class="text-xs text-slate-600 mt-1">Ready (A6 100&times;150mm vector PDF mode). Upload a trip PDF or fill in manually.</p>
+    </div>
+  </div>
+
+  <!-- A6 Thermal Sticker Preview Area -->
+  <div class="sheet-wrap px-2 sm:px-4">
+    <main id="stickerSheet" class="sticker-sheet">
+      <div class="sticker-header">
+        <div>
+          <h2 class="sticker-title">FLIGHT &amp; CREW DETAILS</h2>
+          <p class="sticker-subtitle">MALAYSIA AIRLINES (MH) &mdash; CREW &amp; SECTOR LOG</p>
+        </div>
+        <div class="trip-wrap">
+          <span>TRIP:</span>
+          <input id="fTripRef" class="trip-input" type="text" placeholder="156-01/10122026/C">
+        </div>
+      </div>
+
+      <!-- 1. Briefing Details (Top) -->
+      <table class="thermal-table">
+        <thead>
+          <tr>
+            <th colspan="4">Briefing Details</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="brief-label">Day</td>
+            <td style="width: 37%;"><input id="fDay" class="cell-input" type="text"></td>
+            <td class="brief-label">Date</td>
+            <td style="width: 37%;"><input id="fDate" class="cell-input" type="text"></td>
+          </tr>
+          <tr>
+            <td class="brief-label">Rep</td>
+            <td><input id="fRep" class="cell-input" type="text"></td>
+            <td class="brief-label">Room</td>
+            <td><input id="fRoom" class="cell-input" type="text"></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- 2. Flight Details (Middle) -->
+      <table class="thermal-table">
+        <thead>
+          <tr>
+            <th rowspan="2" style="width: 8%; text-align: center;">MH</th>
+            <th colspan="2" style="width: 17%; text-align: center;">Sector</th>
+            <th colspan="2" style="width: 30%; text-align: center;">Time (S/A)</th>
+            <th rowspan="2" style="width: 11%; text-align: center;">Rest</th>
+            <th rowspan="2" style="width: 11%; text-align: center;">A/C</th>
+            <th rowspan="2" style="width: 11%; text-align: center;">Bay</th>
+            <th rowspan="2" style="width: 12%; text-align: center;">Load</th>
+          </tr>
+          <tr>
+            <th class="sub-th">Dep</th>
+            <th class="sub-th">Arr</th>
+            <th class="sub-th">Dep</th>
+            <th class="sub-th">Arr</th>
+          </tr>
+        </thead>
+        <tbody id="sectorBody"></tbody>
+      </table>
+
+      <!-- 3. Tech Crew (Bottom - 4 rows) -->
+      <table class="thermal-table">
+        <thead>
+          <tr>
+            <th style="width: 14%; text-align: center;">Rank</th>
+            <th style="width: 86%;">Tech Crew Name</th>
+          </tr>
+        </thead>
+        <tbody id="techCrewBody"></tbody>
+      </table>
+
+      <!-- 4. Cabin Crew (Bottom) -->
+      <table class="thermal-table" style="margin-bottom: 2px;">
+        <thead>
+          <tr>
+            <th style="width: 8%; text-align: center;">Pos</th>
+            <th style="width: 54%;">Cabin Crew Name</th>
+            <th style="width: 10%; text-align: center;">STN 1:<br><input id="fStn1" class="header-input" type="text" value=""></th>
+            <th style="width: 10%; text-align: center;">STN 2:<br><input id="fStn2" class="header-input" type="text" value=""></th>
+            <th style="width: 18%; text-align: center;">Notes</th>
+          </tr>
+        </thead>
+        <tbody id="cabinCrewBody"></tbody>
+      </table>
+
+      <div class="sticker-footer">
+        <span>A6 Thermal Sticker (100&times;150mm)</span>
+        <span>24-Hour Time Format</span>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const TECH_ROWS = 4;
+      const CABIN_ROWS = 11;
+      const SECTOR_ROWS = 4;
+
+      const techBody = document.getElementById("techCrewBody");
+      const cabinBody = document.getElementById("cabinCrewBody");
+      const sectorBody = document.getElementById("sectorBody");
+      const statusText = document.getElementById("statusText");
+
+      function buildEmptyRows() {
+        techBody.innerHTML = "";
+        for (let i = 0; i < TECH_ROWS; i++) {
+          const tr = document.createElement("tr");
+          tr.innerHTML =
+            '<td><input class="cell-input center" data-tech-rank="' + i + '" type="text"></td>' +
+            '<td><input class="cell-input" data-tech-name="' + i + '" type="text"></td>';
+          techBody.appendChild(tr);
+        }
+
+        cabinBody.innerHTML = "";
+        for (let i = 0; i < CABIN_ROWS; i++) {
+          const tr = document.createElement("tr");
+          tr.innerHTML =
+            '<td><input class="cell-input center" data-cabin-pos="' + i + '" type="text"></td>' +
+            '<td><input class="cell-input" data-cabin-name="' + i + '" type="text"></td>' +
+            '<td><input class="cell-input center" data-cabin-s1="' + i + '" type="text"></td>' +
+            '<td><input class="cell-input center" data-cabin-s2="' + i + '" type="text"></td>' +
+            '<td><input class="cell-input note" data-cabin-note="' + i + '" type="text"></td>';
+          cabinBody.appendChild(tr);
+        }
+
+        sectorBody.innerHTML = "";
+        for (let i = 0; i < SECTOR_ROWS; i++) {
+          const trTop = document.createElement("tr");
+          trTop.className = "sector-top";
+          trTop.innerHTML =
+            '<td><input class="cell-input center" data-sec-mh="' + i + '" type="text"></td>' +
+            '<td><input class="cell-input center" data-sec-dep="' + i + '" type="text"></td>' +
+            '<td><input class="cell-input center" data-sec-arr="' + i + '" type="text"></td>' +
+            '<td><input class="cell-input center" data-sec-tdep="' + i + '" type="text"></td>' +
+            '<td><input class="cell-input center" data-sec-tarr="' + i + '" type="text"></td>' +
+            '<td><input class="cell-input center" data-sec-rest="' + i + '" type="text"></td>' +
+            '<td><input class="cell-input center" data-sec-actop="' + i + '" type="text"></td>' +
+            '<td><input class="cell-input center" data-sec-bay="' + i + '" type="text"></td>' +
+            '<td><input class="cell-input center" data-sec-load="' + i + '" type="text"></td>';
+
+          const trBot = document.createElement("tr");
+          trBot.className = "sector-bot";
+          trBot.innerHTML =
+            '<td><input class="cell-input center" type="text"></td>' +
+            '<td colspan="4"><input class="cell-input center note" data-sec-note="' + i + '" type="text"></td>' +
+            '<td><input class="cell-input center" type="text"></td>' +
+            '<td><input class="cell-input center" data-sec-acbot="' + i + '" type="text"></td>' +
+            '<td><input class="cell-input center" type="text"></td>' +
+            '<td><input class="cell-input center" type="text"></td>';
+
+          sectorBody.appendChild(trTop);
+          sectorBody.appendChild(trBot);
+        }
+      }
+
+      function populateForm(data) {
+        buildEmptyRows();
+        document.getElementById("fTripRef").value = data.tripRef || "";
+        document.getElementById("fDay").value = data.day || "";
+        document.getElementById("fDate").value = data.date || "";
+        document.getElementById("fRep").value = data.rep || "";
+        document.getElementById("fRoom").value = data.room || "";
+        document.getElementById("fStn1").value = data.stn1 || "";
+        document.getElementById("fStn2").value = data.stn2 || "";
+
+        const sectors = data.sectors || [];
+        for (let i = 0; i < Math.min(sectors.length, SECTOR_ROWS); i++) {
+          const s = sectors[i];
+          document.querySelector('[data-sec-mh="' + i + '"]').value = s.mh || "";
+          document.querySelector('[data-sec-dep="' + i + '"]').value = s.dep || "";
+          document.querySelector('[data-sec-arr="' + i + '"]').value = s.arr || "";
+          document.querySelector('[data-sec-tdep="' + i + '"]').value = s.tdep || "";
+          document.querySelector('[data-sec-tarr="' + i + '"]').value = s.tarr || "";
+          document.querySelector('[data-sec-rest="' + i + '"]').value = s.rest || "";
+          document.querySelector('[data-sec-actop="' + i + '"]').value = s.actop || "";
+          document.querySelector('[data-sec-acbot="' + i + '"]').value = s.acbot || "";
+          document.querySelector('[data-sec-bay="' + i + '"]').value = s.bay || "";
+          document.querySelector('[data-sec-load="' + i + '"]').value = s.load || "";
+          document.querySelector('[data-sec-note="' + i + '"]').value = s.note || "";
+        }
+
+        const tech = data.techCrew || [];
+        for (let i = 0; i < Math.min(tech.length, TECH_ROWS); i++) {
+          document.querySelector('[data-tech-rank="' + i + '"]').value = tech[i].rank || "";
+          document.querySelector('[data-tech-name="' + i + '"]').value = tech[i].name || "";
+        }
+
+        const cabin = data.cabinCrew || [];
+        for (let i = 0; i < Math.min(cabin.length, CABIN_ROWS); i++) {
+          document.querySelector('[data-cabin-pos="' + i + '"]').value = cabin[i].pos || "";
+          document.querySelector('[data-cabin-name="' + i + '"]').value = cabin[i].name || "";
+          document.querySelector('[data-cabin-s1="' + i + '"]').value = cabin[i].s1 || "";
+          document.querySelector('[data-cabin-s2="' + i + '"]').value = cabin[i].s2 || "";
+          document.querySelector('[data-cabin-note="' + i + '"]').value = cabin[i].note || "";
+        }
+      }
+
+      function groupLines(items, yTol) {
+        const sorted = [...items].sort((a, b) => a.y - b.y || a.x - b.x);
+        const rows = [];
+        for (const it of sorted) {
+          const last = rows[rows.length - 1];
+          if (last && Math.abs(it.y - last.y) <= yTol) {
+            last.items.push(it);
+          } else {
+            rows.push({ y: it.y, items: [it] });
+          }
+        }
+        rows.forEach(r => r.items.sort((a, b) => a.x - b.x));
+        return rows;
+      }
+
+      function normalizeDateStr(d) {
+        const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+        const days = ["SUNDAY","MONDAY","TUESDAY","WEDNESDAY","THURSDAY","FRIDAY","SATURDAY"];
+        const mNum = d.match(/^(\d{2})-(\d{2})-(\d{4})$/);
+        if (mNum) {
+          const dt = new Date(Number(mNum[3]), Number(mNum[2]) - 1, Number(mNum[1]));
+          return {
+            dateStr: mNum[1] + "-" + months[dt.getMonth()] + "-" + mNum[3],
+            dayStr: days[dt.getDay()]
+          };
+        }
+        const mMon = d.match(/^(\d{2})-([A-Za-z]{3})-(\d{4})$/);
+        if (mMon) {
+          const monIdx = months.findIndex(x => x.toLowerCase() === mMon[2].toLowerCase());
+          if (monIdx >= 0) {
+            const dt = new Date(Number(mMon[3]), monIdx, Number(mMon[1]));
+            return {
+              dateStr: mMon[1] + "-" + months[monIdx] + "-" + mMon[3],
+              dayStr: days[dt.getDay()]
+            };
+          }
+        }
+        return { dateStr: d, dayStr: "" };
+      }
+
+      function parseCrewTableRegion(items, yMin, yMax, addCrewEntry) {
+        const regionItems = items.filter(it => it.y > yMin && it.y < yMax);
+        if (!regionItems.length) return;
+
+        const rows = groupLines(regionItems, 3);
+        const hdrRow = rows.find(r => {
+          const texts = r.items.map(i => i.str);
+          return texts.includes("ID") && texts.includes("Name") && texts.includes("Rank");
+        });
+        if (!hdrRow) return;
+
+        const idX = hdrRow.items.find(i => i.str === "ID").x;
+        const nameX = hdrRow.items.find(i => i.str === "Name").x;
+        const rankX = hdrRow.items.find(i => i.str === "Rank").x;
+
+        // Exact Name column x-bounds between ID and Rank (handles both ID|Name|Rank and Rank|ID|Name)
+        let nameXMin, nameXMax;
+        if (idX < nameX && nameX < rankX) {
+          nameXMin = idX + 24;
+          nameXMax = rankX - 10;
+        } else {
+          nameXMin = Math.min(nameX - 40, idX + 24);
+          nameXMax = Math.max(nameX + 115, rankX - 10);
+        }
+
+        const dataItems = regionItems.filter(it => it.y > hdrRow.y + 4);
+        const dataRows = groupLines(dataItems, 3);
+
+        // Find each crew anchor row (vertical center of each table row, containing 5-8 digit ID + Rank)
+        const anchors = [];
+        for (const r of dataRows) {
+          const joined = r.items.map(i => i.str).join(" ");
+          if (/Report generated|Powered by/i.test(joined)) continue;
+          const idIt = r.items.find(i => /^\d{5,8}$/.test(i.str) && Math.abs(i.x - idX) < 35);
+          const rankIt = r.items.find(i => Math.abs(i.x - rankX) < 35 && /^(CAPT|FO|SO|IFS|LS|FS|FSS|CS|IFM|PUR)$/i.test(i.str));
+          if (idIt && rankIt) {
+            anchors.push({
+              y: r.y,
+              id: idIt.str,
+              rank: rankIt.str.toUpperCase()
+            });
+          }
+        }
+        if (!anchors.length) return;
+        anchors.sort((a, b) => a.y - b.y);
+
+        // Assign every Name token inside [nameXMin, nameXMax] to the nearest anchor's vertical band
+        const nameTokens = dataItems.filter(it => it.x >= nameXMin && it.x <= nameXMax);
+        for (let k = 0; k < anchors.length; k++) {
+          const a = anchors[k];
+          const bandTop = k === 0 ? hdrRow.y + 4 : (anchors[k - 1].y + a.y) / 2;
+          const bandBot = k === anchors.length - 1 ? Math.min(yMax, a.y + 22) : (a.y + anchors[k + 1].y) / 2;
+
+          const matched = nameTokens
+            .filter(t => t.y >= bandTop && t.y < bandBot)
+            .sort((p, q) => (Math.abs(p.y - q.y) > 2.5 ? p.y - q.y : p.x - q.x));
+
+          const cleanName = matched.map(t => t.str).join(" ").replace(/\s+/g, " ").trim();
+          addCrewEntry({ id: a.id, rank: a.rank, name: cleanName });
+        }
+      }
+
+      function parseIFlightPages(pages) {
+        const result = {
+          tripRef: "",
+          day: "",
+          date: "",
+          rep: "",
+          room: "",
+          stn1: "",
+          stn2: "",
+          sectors: [],
+          techCrew: [],
+          cabinCrew: []
+        };
+
+        const techMap = new Map();
+        const cabinMap = new Map();
+        const cabinList = [];
+        const sectorSeen = new Set();
+        let ownerName = "";
+        let ownerId = "";
+        let ownerRank = "";
+
+        const addCrewEntry = (ent) => {
+          if (!ent.name || !ent.id) return;
+          if (["CAPT", "FO", "SO"].includes(ent.rank)) {
+            if (!techMap.has(ent.id)) {
+              techMap.set(ent.id, { rank: ent.rank, name: ent.name });
+            }
+          } else if (ent.rank) {
+            if (!cabinMap.has(ent.id)) {
+              const obj = {
+                pos: ent.rank,
+                name: ent.name,
+                s1: "",
+                s2: "",
+                note: "ID: " + ent.id
+              };
+              cabinMap.set(ent.id, obj);
+              cabinList.push(obj);
+            }
+          }
+        };
+
+        for (let pIdx = 0; pIdx < pages.length; pIdx++) {
+          const page = pages[pIdx];
+          const rows = groupLines(page.items, 4);
+
+          if (!result.tripRef) {
+            for (const r of rows) {
+              const joined = r.items.map(i => i.str).join(" ");
+              const tripM = joined.match(/(\d{2,4}-\d{2}\/\d{8}\/[A-Z])/);
+              if (tripM) result.tripRef = tripM[1];
+              const hdrM = joined.match(/^([A-Z\s]+?)\s*\|\s*(\d{5,8})\s*\|\s*[A-Z0-9]+\s*\|\s*[A-Z]{3}\s*\|\s*([A-Z]{2,4})/);
+              if (hdrM) {
+                ownerName = hdrM[1].trim();
+                ownerId = hdrM[2].trim();
+                ownerRank = hdrM[3].trim();
+              }
+            }
+          }
+
+          let secHeaderRow = null;
+          for (const r of rows) {
+            const texts = r.items.map(i => i.str);
+            if (texts.includes("Date") && texts.includes("Item") && texts.includes("Dep") && texts.includes("Arr")) {
+              secHeaderRow = r;
+              break;
+            }
+          }
+
+          const crewTitleRows = rows.filter(r => {
+            const j = r.items.map(i => i.str).join(" ");
+            return /\bInbound\b|\bOutbound\b/.test(j);
+          });
+          const pairingHeaders = rows.filter(r =>
+            r.items.map(i => i.str).join(" ").includes("Crew On My Pairing")
+          );
+          const footerRows = rows.filter(r =>
+            /Report generated|Powered by/i.test(r.items.map(i => i.str).join(" "))
+          );
+
+          if (secHeaderRow && pIdx === 0) {
+            const colX = {};
+            for (const it of secHeaderRow.items) {
+              colX[it.str] = it.x;
+            }
+            const secEndY = crewTitleRows.length ? crewTitleRows[0].y : page.height * 0.55;
+            const secRows = rows.filter(r => r.y > secHeaderRow.y + 4 && r.y < secEndY - 2);
+
+            for (const r of secRows) {
+              const lineStr = r.items.map(i => i.str).join(" ");
+              const mhIt = r.items.find(i => /^MH\d+$/i.test(i.str));
+              if (!mhIt) continue;
+
+              const dateIt = r.items.find(i => /^\d{2}-(?:\d{2}|[A-Za-z]{3})-\d{4}$/.test(i.str));
+              const key = (dateIt ? dateIt.str : "") + "_" + mhIt.str;
+              if (sectorSeen.has(key)) continue;
+              sectorSeen.add(key);
+
+              const near = (targetX, tol) => {
+                if (targetX == null) return "";
+                const hit = r.items.find(i => Math.abs(i.x - targetX) <= tol);
+                return hit ? hit.str : "";
+              };
+
+              const spanText = (xMin, xMax) =>
+                r.items.filter(i => i.x >= xMin && i.x <= xMax).map(i => i.str).join(" ").trim();
+
+              const repVal = near(colX["Report"], 28);
+              const depVal = colX["Dep"] != null ? spanText(colX["Dep"] - 35, (colX["Arr"] || colX["Dep"] + 75) - 25) : "";
+              const arrVal = colX["Arr"] != null ? spanText(colX["Arr"] - 35, (colX["GT"] || colX["Arr"] + 70) - 18) : "";
+              const gtVal = near(colX["GT"], 30);
+              const debVal = near(colX["Debrief"], 35);
+              const fhVal = near(colX["FH"], 28);
+              const acsVal = near(colX["ACS"], 25);
+              const regoVal = near(colX["Rego"], 28);
+              const hotelStartX = colX["Rego"] != null ? colX["Rego"] + 35 : (colX["Hotel"] != null ? colX["Hotel"] - 85 : 9999);
+              const hotelVal = r.items.filter(i => i.x >= hotelStartX).map(i => i.str).join(" ").trim();
+
+              const depMatch = depVal.match(/^([A-Z]{3})\s+(\d{2}:\d{2}(?:\(\+\d+\))?)/);
+              const arrMatch = arrVal.match(/^([A-Z]{3})\s+(\d{2}:\d{2}(?:\(\+\d+\))?)/);
+              const mhNum = mhIt.str.replace(/^MH/i, "");
+
+              if (result.sectors.length === 0 && dateIt) {
+                const nd = normalizeDateStr(dateIt.str);
+                result.date = nd.dateStr;
+                result.day = nd.dayStr;
+                if (repVal && /^\d{2}:\d{2}$/.test(repVal)) {
+                  result.rep = repVal;
+                }
+              }
+
+              const noteParts = [];
+              if (fhVal && /\d{2}:\d{2}/.test(fhVal)) noteParts.push("FT " + fhVal);
+              if (hotelVal && hotelVal !== "-") {
+                noteParts.push("Hotel: " + hotelVal);
+              } else if (debVal && /\d{2}:\d{2}/.test(debVal)) {
+                noteParts.push("Debrief " + debVal);
+              }
+              if (lineStr.includes("DH") && !noteParts.length) noteParts.push("DH");
+
+              const cleanRego = regoVal && regoVal !== "-" ? regoVal.replace(/^9M-/, "") : "";
+
+              result.sectors.push({
+                mh: mhNum,
+                dep: depMatch ? depMatch[1] : depVal.slice(0, 3),
+                arr: arrMatch ? arrMatch[1] : arrVal.slice(0, 3),
+                tdep: depMatch ? depMatch[2] : "",
+                tarr: arrMatch ? arrMatch[2] : "",
+                rest: gtVal && /^\d{1,3}:\d{2}$/.test(gtVal) ? gtVal : "",
+                actop: acsVal || "",
+                acbot: cleanRego,
+                bay: "",
+                load: "",
+                note: noteParts.join(" | ")
+              });
+
+              if (result.sectors.length === 1) {
+                result.stn1 = depMatch ? depMatch[1] : "";
+                result.stn2 = arrMatch ? arrMatch[1] : "";
+              }
+            }
+          }
+
+          const startCrewY = crewTitleRows.length ? crewTitleRows[0].y + 4 : page.height * 0.25;
+          const endCrewY = pairingHeaders.length
+            ? pairingHeaders[0].y
+            : (footerRows.length ? footerRows[0].y : page.height);
+          const midX = page.width * 0.5;
+
+          const leftItems = page.items.filter(it => it.x < midX);
+          const rightItems = page.items.filter(it => it.x >= midX);
+
+          parseCrewTableRegion(leftItems, startCrewY, endCrewY, addCrewEntry);
+          parseCrewTableRegion(rightItems, startCrewY, endCrewY, addCrewEntry);
+
+          if (pairingHeaders.length) {
+            const pairStartY = pairingHeaders[0].y + 4;
+            const pairEndY = footerRows.length ? footerRows[0].y : page.height;
+            parseCrewTableRegion(leftItems, pairStartY, pairEndY, addCrewEntry);
+          }
+        }
+
+        if (ownerName && !cabinMap.has(ownerId)) {
+          const ownerEntry = {
+            pos: ownerRank || "FS",
+            name: ownerName,
+            s1: "",
+            s2: "",
+            note: ownerId ? "ID: " + ownerId : ""
+          };
+          const firstFsIdx = cabinList.findIndex(c => c.pos === "FS" || c.pos === "FSS");
+          if (firstFsIdx >= 0) cabinList.splice(firstFsIdx, 0, ownerEntry);
+          else cabinList.push(ownerEntry);
+        }
+
+        result.techCrew = Array.from(techMap.values());
+        result.cabinCrew = cabinList;
+        return result;
+      }
+
+      async function extractPdfPages(arrayBuffer) {
+        const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+        const pages = [];
+        for (let p = 1; p <= pdf.numPages; p++) {
+          const page = await pdf.getPage(p);
+          const viewport = page.getViewport({ scale: 1.0 });
+          const content = await page.getTextContent();
+          const items = [];
+          for (const item of content.items) {
+            const str = item.str.trim();
+            if (!str) continue;
+            const tx = pdfjsLib.Util.transform(viewport.transform, item.transform);
+            items.push({ x: tx[4], y: tx[5], str });
+          }
+          pages.push({ width: viewport.width, height: viewport.height, items });
+        }
+        return pages;
+      }
+
+      async function handleFile(file) {
+        if (!file) return;
+        statusText.textContent = "Reading " + file.name + "...";
+        try {
+          const buf = await file.arrayBuffer();
+          const pages = await extractPdfPages(buf);
+          const parsed = parseIFlightPages(pages);
+          populateForm(parsed);
+          statusText.textContent =
+            "Extracted " + (parsed.tripRef || file.name) + " (" +
+            parsed.techCrew.length + " tech crew, " +
+            parsed.cabinCrew.length + " cabin crew, " +
+            parsed.sectors.length + " sectors).";
+        } catch (err) {
+          statusText.textContent = "Could not parse PDF: " + (err.message || "Unsupported format");
+        }
+      }
+
+      document.getElementById("pdfInput").addEventListener("change", (e) => {
+        if (e.target.files && e.target.files[0]) handleFile(e.target.files[0]);
+      });
+
+      const dropZone = document.getElementById("dropZone");
+      dropZone.addEventListener("click", () => document.getElementById("pdfInput").click());
+      dropZone.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        dropZone.classList.add("border-black", "bg-slate-100");
+      });
+      dropZone.addEventListener("dragleave", () => {
+        dropZone.classList.remove("border-black", "bg-slate-100");
+      });
+      dropZone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        dropZone.classList.remove("border-black", "bg-slate-100");
+        if (e.dataTransfer.files && e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+      });
+
+      document.getElementById("btnClear").addEventListener("click", () => {
+        populateForm({ stn1: "", stn2: "" });
+        statusText.textContent = "Cleared A6 thermal sticker form.";
+      });
+
+      /* Pure vector jsPDF A6 (100x150mm) generator — Briefing Top -> Flight Middle -> Tech (4 rows) + Cabin Bottom */
+      function generateVectorA6Pdf() {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({
+          orientation: "portrait",
+          unit: "mm",
+          format: [100, 150]
+        });
+
+        const margin = 4.0;
+        const pageW = 100;
+        const contentW = pageW - margin * 2; // 92mm
+        let y = 4.8;
+
+        doc.setDrawColor(0, 0, 0);
+        doc.setTextColor(0, 0, 0);
+        doc.setLineWidth(0.22);
+
+        const cellText = (txt, x, yc, opts) => {
+          if (!txt) return;
+          doc.text(String(txt), x, yc, Object.assign({ baseline: "middle" }, opts || {}));
+        };
+
+        // Header
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(9.2);
+        doc.text("FLIGHT & CREW DETAILS", margin, y + 1.8);
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(5.5);
+        doc.text("MALAYSIA AIRLINES (MH) — CREW & SECTOR LOG", margin, y + 4.4);
+
+        const tripRef = document.getElementById("fTripRef").value.trim();
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(6.6);
+        doc.text("TRIP: " + (tripRef || "________________"), pageW - margin, y + 3.0, { align: "right" });
+
+        y += 6.2;
+
+        // 1. Briefing Details (Top, full-width 2x4 grid)
+        const bHdrH = 4.0;
+        const bRowH = 4.4;
+        const bTotalH = bHdrH + 2 * bRowH;
+        const bCols = [12, 34, 12, 34]; // sum = 92
+        const bX = [margin];
+        for (let i = 0; i < bCols.length; i++) bX.push(bX[i] + bCols[i]);
+
+        doc.rect(margin, y, contentW, bTotalH);
+        doc.line(margin, y + bHdrH, margin + contentW, y + bHdrH);
+        doc.line(margin, y + bHdrH + bRowH, margin + contentW, y + bHdrH + bRowH);
+        doc.line(bX[1], y + bHdrH, bX[1], y + bTotalH);
+        doc.line(bX[2], y + bHdrH, bX[2], y + bTotalH);
+        doc.line(bX[3], y + bHdrH, bX[3], y + bTotalH);
+
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(5.8);
+        cellText("BRIEFING DETAILS", margin + 1.5, y + bHdrH / 2);
+
+        const bRows = [
+          ["DAY", document.getElementById("fDay").value.trim(), "DATE", document.getElementById("fDate").value.trim()],
+          ["REP", document.getElementById("fRep").value.trim(), "ROOM", document.getElementById("fRoom").value.trim()]
+        ];
+        for (let i = 0; i < 2; i++) {
+          const ry = y + bHdrH + i * bRowH + bRowH / 2;
+          doc.setFont("helvetica", "bold");
+          doc.setFontSize(5.6);
+          cellText(bRows[i][0], bX[0] + 1.5, ry);
+          cellText(bRows[i][2], bX[2] + 1.5, ry);
+          doc.setFont("helvetica", "normal");
+          doc.setFontSize(6);
+          cellText(bRows[i][1], bX[1] + 1.5, ry);
+          cellText(bRows[i][3], bX[3] + 1.5, ry);
+        }
+
+        y += bTotalH + 2.0;
+
+        // 2. Flight Details (Middle)
+        const fCols = [7.5, 8, 8, 13.5, 13.5, 10.5, 10.5, 9.5, 11]; // sum = 92
+        const fX = [margin];
+        for (let i = 0; i < fCols.length; i++) fX.push(fX[i] + fCols[i]);
+
+        const fHdr1 = 3.8;
+        const fHdr2 = 3.4;
+        const fHdrH = fHdr1 + fHdr2;
+        const fSubH = 4.2;
+        const fRowH = fSubH * 2;
+        const fTotalH = fHdrH + SECTOR_ROWS * fRowH;
+
+        doc.rect(margin, y, contentW, fTotalH);
+        doc.line(margin, y + fHdrH, margin + contentW, y + fHdrH);
+        doc.line(fX[1], y + fHdr1, fX[5], y + fHdr1);
+
+        doc.line(fX[1], y, fX[1], y + fTotalH);
+        doc.line(fX[2], y + fHdr1, fX[2], y + fHdrH);
+        doc.line(fX[3], y, fX[3], y + fTotalH);
+        doc.line(fX[4], y + fHdr1, fX[4], y + fHdrH);
+        for (let c = 5; c < fCols.length; c++) {
+          doc.line(fX[c], y, fX[c], y + fTotalH);
+        }
+
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(5.6);
+        cellText("MH", (fX[0] + fX[1]) / 2, y + fHdrH / 2, { align: "center" });
+        cellText("SECTOR", (fX[1] + fX[3]) / 2, y + fHdr1 / 2, { align: "center" });
+        cellText("TIME (S/A)", (fX[3] + fX[5]) / 2, y + fHdr1 / 2, { align: "center" });
+        cellText("REST", (fX[5] + fX[6]) / 2, y + fHdrH / 2, { align: "center" });
+        cellText("A/C", (fX[6] + fX[7]) / 2, y + fHdrH / 2, { align: "center" });
+        cellText("BAY", (fX[7] + fX[8]) / 2, y + fHdrH / 2, { align: "center" });
+        cellText("LOAD", (fX[8] + fX[9]) / 2, y + fHdrH / 2, { align: "center" });
+
+        doc.setFontSize(5.0);
+        cellText("DEP", (fX[1] + fX[2]) / 2, y + fHdr1 + fHdr2 / 2, { align: "center" });
+        cellText("ARR", (fX[2] + fX[3]) / 2, y + fHdr1 + fHdr2 / 2, { align: "center" });
+        cellText("DEP", (fX[3] + fX[4]) / 2, y + fHdr1 + fHdr2 / 2, { align: "center" });
+        cellText("ARR", (fX[4] + fX[5]) / 2, y + fHdr1 + fHdr2 / 2, { align: "center" });
+
+        for (let i = 0; i < SECTOR_ROWS; i++) {
+          const ry = y + fHdrH + i * fRowH;
+          if (i > 0) doc.line(margin, ry, margin + contentW, ry);
+
+          doc.line(fX[2], ry, fX[2], ry + fSubH);
+          doc.line(fX[4], ry, fX[4], ry + fSubH);
+
+          doc.setLineDashPattern([0.8, 0.8], 0);
+          doc.line(margin, ry + fSubH, margin + contentW, ry + fSubH);
+          doc.setLineDashPattern([], 0);
+
+          const mh = document.querySelector('[data-sec-mh="' + i + '"]').value.trim();
+          const dep = document.querySelector('[data-sec-dep="' + i + '"]').value.trim();
+          const arr = document.querySelector('[data-sec-arr="' + i + '"]').value.trim();
+          const tdep = document.querySelector('[data-sec-tdep="' + i + '"]').value.trim();
+          const tarr = document.querySelector('[data-sec-tarr="' + i + '"]').value.trim();
+          const rest = document.querySelector('[data-sec-rest="' + i + '"]').value.trim();
+          const actop = document.querySelector('[data-sec-actop="' + i + '"]').value.trim();
+          const acbot = document.querySelector('[data-sec-acbot="' + i + '"]').value.trim();
+          const bay = document.querySelector('[data-sec-bay="' + i + '"]').value.trim();
+          const load = document.querySelector('[data-sec-load="' + i + '"]').value.trim();
+          const note = document.querySelector('[data-sec-note="' + i + '"]').value.trim();
+
+          doc.setFont("helvetica", "normal");
+          doc.setFontSize(5.8);
+          cellText(mh, (fX[0] + fX[1]) / 2, ry + fSubH / 2, { align: "center" });
+          cellText(dep, (fX[1] + fX[2]) / 2, ry + fSubH / 2, { align: "center" });
+          cellText(arr, (fX[2] + fX[3]) / 2, ry + fSubH / 2, { align: "center" });
+          cellText(tdep, (fX[3] + fX[4]) / 2, ry + fSubH / 2, { align: "center" });
+          cellText(tarr, (fX[4] + fX[5]) / 2, ry + fSubH / 2, { align: "center" });
+          cellText(rest, (fX[5] + fX[6]) / 2, ry + fSubH / 2, { align: "center" });
+          cellText(actop, (fX[6] + fX[7]) / 2, ry + fSubH / 2, { align: "center" });
+          cellText(bay, (fX[7] + fX[8]) / 2, ry + fSubH / 2, { align: "center" });
+          cellText(load, (fX[8] + fX[9]) / 2, ry + fSubH / 2, { align: "center" });
+
+          doc.setFontSize(5.2);
+          cellText(note, (fX[1] + fX[5]) / 2, ry + fSubH + fSubH / 2, { align: "center", maxWidth: fX[5] - fX[1] - 1.5 });
+          doc.setFontSize(5.6);
+          cellText(acbot, (fX[6] + fX[7]) / 2, ry + fSubH + fSubH / 2, { align: "center" });
+        }
+
+        y += fTotalH + 2.0;
+
+        // 3. Tech Crew (Bottom - 4 rows)
+        const tRankW = 13;
+        const tHdrH = 4.2;
+        const tRowH = 4.4;
+        const tTotalH = tHdrH + TECH_ROWS * tRowH;
+
+        doc.rect(margin, y, contentW, tTotalH);
+        doc.line(margin, y + tHdrH, margin + contentW, y + tHdrH);
+        doc.line(margin + tRankW, y, margin + tRankW, y + tTotalH);
+
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(5.8);
+        cellText("RANK", margin + tRankW / 2, y + tHdrH / 2, { align: "center" });
+        cellText("TECH CREW NAME", margin + tRankW + 1.5, y + tHdrH / 2);
+
+        for (let i = 0; i < TECH_ROWS; i++) {
+          const ry = y + tHdrH + i * tRowH;
+          if (i > 0) doc.line(margin, ry, margin + contentW, ry);
+          const rVal = document.querySelector('[data-tech-rank="' + i + '"]').value.trim();
+          const nVal = document.querySelector('[data-tech-name="' + i + '"]').value.trim();
+          doc.setFont("helvetica", "bold");
+          doc.setFontSize(5.8);
+          cellText(rVal, margin + tRankW / 2, ry + tRowH / 2, { align: "center" });
+          doc.setFont("helvetica", "normal");
+          doc.setFontSize(5.8);
+          cellText(nVal, margin + tRankW + 1.5, ry + tRowH / 2, { maxWidth: contentW - tRankW - 2.5 });
+        }
+
+        y += tTotalH + 2.0;
+
+        // 4. Cabin Crew (Bottom)
+        const cCols = [7.5, 48.5, 9.5, 9.5, 17]; // sum = 92
+        const cX = [margin];
+        for (let i = 0; i < cCols.length; i++) cX.push(cX[i] + cCols[i]);
+
+        const cHdrH = 5.6;
+        const remainH = 150 - 6.0 - y;
+        const cRowH = Math.min(4.8, Math.max(4.1, (remainH - cHdrH) / CABIN_ROWS));
+        const cTotalH = cHdrH + CABIN_ROWS * cRowH;
+
+        doc.rect(margin, y, contentW, cTotalH);
+        doc.line(margin, y + cHdrH, margin + contentW, y + cHdrH);
+        for (let c = 1; c < cCols.length; c++) {
+          doc.line(cX[c], y, cX[c], y + cTotalH);
+        }
+
+        const stn1 = document.getElementById("fStn1").value.trim().toUpperCase();
+        const stn2 = document.getElementById("fStn2").value.trim().toUpperCase();
+
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(5.6);
+        cellText("POS", (cX[0] + cX[1]) / 2, y + cHdrH / 2, { align: "center" });
+        cellText("CABIN CREW NAME", cX[1] + 1.5, y + cHdrH / 2);
+        cellText("NOTES", (cX[4] + cX[5]) / 2, y + cHdrH / 2, { align: "center" });
+
+        doc.setFontSize(5.0);
+        cellText("STN 1:", (cX[2] + cX[3]) / 2, y + 1.7, { align: "center" });
+        cellText(stn1 || "____", (cX[2] + cX[3]) / 2, y + 4.0, { align: "center" });
+        cellText("STN 2:", (cX[3] + cX[4]) / 2, y + 1.7, { align: "center" });
+        cellText(stn2 || "____", (cX[3] + cX[4]) / 2, y + 4.0, { align: "center" });
+
+        for (let i = 0; i < CABIN_ROWS; i++) {
+          const ry = y + cHdrH + i * cRowH;
+          if (i > 0) doc.line(margin, ry, margin + contentW, ry);
+
+          const pos = document.querySelector('[data-cabin-pos="' + i + '"]').value.trim();
+          const name = document.querySelector('[data-cabin-name="' + i + '"]').value.trim();
+          const s1 = document.querySelector('[data-cabin-s1="' + i + '"]').value.trim();
+          const s2 = document.querySelector('[data-cabin-s2="' + i + '"]').value.trim();
+          const note = document.querySelector('[data-cabin-note="' + i + '"]').value.trim();
+
+          doc.setFont("helvetica", "bold");
+          doc.setFontSize(5.6);
+          cellText(pos, (cX[0] + cX[1]) / 2, ry + cRowH / 2, { align: "center" });
+
+          doc.setFont("helvetica", "normal");
+          doc.setFontSize(5.6);
+          cellText(name, cX[1] + 1.5, ry + cRowH / 2, { maxWidth: cX[2] - cX[1] - 2.5 });
+
+          doc.setFontSize(5.6);
+          cellText(s1, (cX[2] + cX[3]) / 2, ry + cRowH / 2, { align: "center" });
+          cellText(s2, (cX[3] + cX[4]) / 2, ry + cRowH / 2, { align: "center" });
+
+          doc.setFontSize(5.2);
+          cellText(note, cX[4] + 1.2, ry + cRowH / 2);
+        }
+
+        const footY = y + cTotalH + 2.2;
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(4.6);
+        doc.text("A6 Thermal Sticker (100x150mm)", margin, footY);
+        doc.text("24-Hour Time Format", pageW - margin, footY, { align: "right" });
+
+        return doc;
+      }
+
+      document.getElementById("btnDownloadPdf").addEventListener("click", () => {
+        const btn = document.getElementById("btnDownloadPdf");
+        if (typeof window.jspdf === "undefined") {
+          statusText.textContent = "PDF library still loading; trying Print instead.";
+          window.print();
+          return;
+        }
+        const origLabel = btn.textContent;
+        btn.textContent = "Generating...";
+        btn.disabled = true;
+
+        try {
+          const doc = generateVectorA6Pdf();
+          const tripVal = (document.getElementById("fTripRef").value || "A6_sticker").replace(/[^A-Za-z0-9_-]+/g, "_");
+          const fileName = "MH_Thermal_A6_" + tripVal + ".pdf";
+          doc.save(fileName);
+          const blobUrl = doc.output("bloburl");
+          statusText.innerHTML =
+            'A6 vector PDF ready (100&times;150mm): <a href="' + blobUrl + '" download="' + fileName + '" target="_blank" class="underline font-bold text-black">' + fileName + "</a>";
+        } catch (err) {
+          statusText.textContent = "PDF error: " + (err.message || "try Print");
+        } finally {
+          btn.textContent = origLabel;
+          btn.disabled = false;
+        }
+      });
+
+      document.getElementById("btnPrint").addEventListener("click", () => {
+        let didPrint = false;
+        const onAfterPrint = () => {
+          didPrint = true;
+          window.removeEventListener("afterprint", onAfterPrint);
+        };
+        window.addEventListener("afterprint", onAfterPrint);
+        try {
+          window.print();
+        } catch (e) {}
+        setTimeout(() => {
+          window.removeEventListener("afterprint", onAfterPrint);
+          if (!didPrint) {
+            statusText.textContent = "Direct print is blocked by this in-app viewer — generating A6 vector PDF instead...";
+            document.getElementById("btnDownloadPdf").click();
+          }
+        }, 500);
+      });
+
+      populateForm({ stn1: "", stn2: "" });
+    })();
+  </script>
+</body>
+</html>
